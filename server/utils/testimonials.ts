@@ -1,81 +1,45 @@
-// Penyimpanan testimoni dari formulir /testimoni.
-// Produksi (Vercel): Upstash Redis lewat REST API (Vercel → Storage/Marketplace → Upstash Redis
-// mengisi KV_REST_API_URL dan KV_REST_API_TOKEN). Lokal tanpa variabel itu: file .data/testimonials.json.
+// Testimoni dari formulir /testimoni (docspec 03_Draf_Legal_v2 bagian F).
+// Disimpan lewat server/utils/kv.ts; tampil hanya setelah admin menyetujui lewat tautan email.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+
+/** Cara tampil: inisial, anonim, atau hanya masukan internal (tidak pernah tampil). */
+export type TestimonialDisplay = 'initials' | 'anonymous' | 'internal'
 
 export interface StoredTestimonial {
   id: string
   quote: string
-  name: string
+  display: TestimonialDisplay
+  /** inisial bila display = initials */
+  initials?: string
   service?: string
   email?: string
-  consent: true
+  /** klien setuju ditampilkan (false untuk "hanya masukan internal") */
+  consent: boolean
+  consentTime: string
   status: 'pending' | 'approved' | 'rejected'
   createdAt: string
 }
 
-const KEY = 'renajiwa:testimonials'
-const FILE = join(process.cwd(), '.data', 'testimonials.json')
-
-function redis() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
-  return url && token ? { url, token } : null
-}
-
-async function cmd<T>(args: string[]): Promise<T> {
-  const r = redis()!
-  const res = await $fetch<{ result: T }>(r.url, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${r.token}` },
-    body: args,
-  })
-  return res.result
-}
-
-async function readLocal(): Promise<Record<string, StoredTestimonial>> {
-  try {
-    return JSON.parse(await readFile(FILE, 'utf8'))
-  } catch {
-    return {}
-  }
-}
+const HASH = 'renajiwa:testimonials'
 
 export async function allTestimonials(): Promise<StoredTestimonial[]> {
-  let list: StoredTestimonial[]
-  if (redis()) {
-    const flat = (await cmd<string[]>(['HGETALL', KEY])) || []
-    list = []
-    for (let i = 1; i < flat.length; i += 2) list.push(JSON.parse(flat[i]!))
-  } else list = Object.values(await readLocal())
+  const list = (await hValues(HASH)).map((v) => JSON.parse(v) as StoredTestimonial)
   return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
 export async function getTestimonial(id: string) {
-  if (redis()) {
-    const raw = await cmd<string | null>(['HGET', KEY, id])
-    return raw ? (JSON.parse(raw) as StoredTestimonial) : null
-  }
-  return (await readLocal())[id] ?? null
+  const raw = await hGet(HASH, id)
+  return raw ? (JSON.parse(raw) as StoredTestimonial) : null
 }
 
-export async function saveTestimonial(t: StoredTestimonial) {
-  if (redis()) {
-    await cmd(['HSET', KEY, t.id, JSON.stringify(t)])
-    return
-  }
-  if (process.env.VERCEL) throw new Error('Penyimpanan belum diatur: hubungkan Upstash Redis di Vercel.')
-  const all = await readLocal()
-  all[t.id] = t
-  await mkdir(join(process.cwd(), '.data'), { recursive: true })
-  await writeFile(FILE, JSON.stringify(all, null, 2))
-}
+export const saveTestimonial = (t: StoredTestimonial) => hSet(HASH, t.id, JSON.stringify(t))
 
-export const newTestimonialId = () => Date.now().toString(36) + randomBytes(4).toString('hex')
+export const newId = () => Date.now().toString(36) + randomBytes(4).toString('hex')
 
-/** Tanda tangan untuk tautan setujui/tolak di email admin. */
+/** Nama yang tampil di situs. */
+export const displayName = (t: StoredTestimonial) => (t.display === 'initials' && t.initials ? t.initials : 'Anonim')
+
+/** Tanda tangan untuk tautan admin di email (testimoni dan pesanan). */
 function secret() {
   const s = useRuntimeConfig().testimonialsSecret
   if (!s && process.env.VERCEL) throw new Error('NUXT_TESTIMONIALS_SECRET belum diisi')
@@ -89,4 +53,14 @@ export function verifyModeration(id: string, action: string, sig: string) {
   const a = Buffer.from(signModeration(id, action))
   const b = Buffer.from(String(sig))
   return a.length === b.length && timingSafeEqual(a, b)
+}
+
+/** Halaman HTML kecil untuk hasil klik tautan admin. */
+export function adminPage(event: Parameters<typeof setHeader>[0], msg: string, status = 200) {
+  setResponseStatus(event, status)
+  setHeader(event, 'content-type', 'text/html; charset=utf-8')
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font-family:system-ui;background:#f5f1e8;color:#384538;display:grid;place-items:center;min-height:90vh">
+<div style="max-width:420px;text-align:center"><h1 style="font-size:22px">${msg}</h1>
+<p><a href="/" style="color:#a9532b">Buka situs Rena Jiwa</a></p></div></body>`
 }

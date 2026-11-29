@@ -2,8 +2,11 @@
 
 *Awal baru dimulai dari bercerita.* Situs konsultasi psikologi online Rena Jiwa (Nuxt 4 + Tailwind).
 
-- Konten dan aturan bisnis: `contents/RenaJiwa_Brief_Website.md`, teks legal: `contents/RenaJiwa_Draf_Legal.md`
-- Harga, layanan, diskon, kontak, jam layanan, Cal.com, dan feature flag: `shared/utils/site.ts`
+- Konten dan aturan bisnis: docspec v5 (`02_Brief_Website_v2.md`, teks legal `03_Draf_Legal_v2.md`)
+- Harga, layanan, paket, diskon, rekening, kontak, aturan waktu, dan feature flag: `shared/utils/site.ts`
+- Alur pesanan: menunggu pembayaran → menunggu verifikasi → terkonfirmasi / dibatalkan. Admin mengubah status
+  lewat tombol di email; slot ditahan di Upstash Redis sampai dibatalkan.
+- Google Sheet "Pendaftaran": `docs/Google_Sheet_Apps_Script.md`. Jawaban 5 pertanyaan: `docs/Jawaban_Developer.md`
 - Teks antarmuka (Indonesia/Inggris): `app/locales/id.ts`, `app/locales/en.ts`
 - Logo: `contents/RenaJiwa_Logo_Pack` (salinan untuk web di `public/brand`)
 
