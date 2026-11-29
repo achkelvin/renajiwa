@@ -2,7 +2,7 @@ import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
-  modules: ['@nuxtjs/tailwindcss'],
+  modules: ['@nuxtjs/tailwindcss', '@vercel/analytics'],
   devtools: { enabled: false },
   // Nilai diisi lewat .env (lihat .env.example). Contoh: NUXT_SMTP_HOST, NUXT_ADMIN_EMAIL.
   runtimeConfig: {
