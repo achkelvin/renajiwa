@@ -13,6 +13,15 @@
             <span class="pt-1 leading-relaxed text-ink/80">{{ s }}</span>
           </li>
         </ol>
+
+        <!-- Persetujuan MHCU (legal v2 bagian E) -->
+        <section class="mt-10 rounded-2xl border border-brand-700/15 bg-sand-50 p-6" aria-labelledby="mhcu-consent">
+          <h2 id="mhcu-consent" class="font-display text-lg font-medium text-brand-700">{{ m.konseling.mhcuConsentTitle }}</h2>
+          <p class="mt-1 text-sm text-ink/70">{{ m.konseling.consentLead }}</p>
+          <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-ink/80">
+            <li v-for="c in m.konseling.mhcuConsentItems" :key="c">{{ c }}</li>
+          </ol>
+        </section>
       </div>
 
       <aside class="self-start rounded-2xl bg-brand-700 p-7 text-sand-100 sm:p-8">

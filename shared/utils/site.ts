@@ -1,9 +1,10 @@
-// Data situs Rena Jiwa, mengikuti contents/RenaJiwa_Brief_Website.md (bagian 12).
+// Data situs Rena Jiwa, mengikuti docspec/02_Brief_Website_v2.md (bagian 14).
 // Dipakai bersama oleh server (harga, jadwal) dan halaman (tampilan).
-// Ubah nilai di sini untuk mengganti harga, diskon, kontak, atau menyalakan fitur.
+// Ubah nilai di sini untuk mengganti harga, diskon, paket, kontak, atau menyalakan fitur.
 
-export type ServiceId = 'chat' | 'voice' | 'video' | 'offline' | 'mhcu'
+export type ServiceId = 'voice' | 'video' | 'chat' | 'offline' | 'mhcu'
 export type DiscountId = 'none' | 'student' | 'diaspora'
+export type PackageId = 'mulai' | 'seimbang' | 'tumbuh' | 'intensif'
 
 export interface SiteService {
   id: ServiceId
@@ -13,10 +14,22 @@ export interface SiteService {
   /** bisa dipesan langsung lewat situs */
   bookable: boolean
   discountable: boolean
+  /** pemesanan minimal sekian jam sebelum sesi */
+  minNoticeHours: number
+  /** label "Paling direkomendasikan" */
+  recommended?: boolean
+}
+
+export interface SitePackage {
+  id: PackageId
+  name: string
+  contents: Partial<Record<ServiceId, number>>
+  priceIDR: number
 }
 
 export interface Testimonial {
   quote: string
+  /** inisial atau "Anonim" */
   name: string
   service?: string
   /** wajib true; testimoni tanpa persetujuan tidak ditampilkan */
@@ -43,32 +56,45 @@ export const SITE = {
     /** menu "Pilih Psikolog/Helper" dan jadwal per psikolog — nyalakan saat ada psikolog mitra */
     showPsychologistPicker: false,
     /**
-     * Bagian "Cerita dari mereka" di beranda. Isinya testimoni dari /testimoni yang disetujui admin
-     * lewat email; bagian ini tetap tersembunyi selama belum ada yang disetujui.
+     * Testimoni di beranda dan tautan ke /testimoni (footer, beranda). Nyalakan setelah Nadiah
+     * menyetujui tampilannya. Halaman /testimoni tetap bisa dibuka langsung.
      */
-    showTestimonials: true,
+    showTestimonials: false,
     /** layanan Offline (Jakarta). false = sembunyikan baris, FAQ, dan tombol "Tanya admin" */
     offlineEnabled: true,
-    /**
-     * Tampilkan nomor rekening di halaman sukses dan email klien.
-     * Brief: detail pembayaran TIDAK ditaruh di website (admin mengirim lewat WhatsApp/email).
-     */
-    showPaymentDetails: true,
+    /** blok diskon dan pilihan diskon di formulir. false = promo selesai */
+    discountsEnabled: true,
   },
+  /** layanan yang terpilih otomatis saat membuka /konseling */
+  defaultService: 'voice' as ServiceId,
+  // urutan tampil: Voice, Video, Chat, Offline; MHCU kartu terpisah
   services: [
-    { id: 'chat', name: 'Chat', minutes: 60, priceIDR: 75000, bookable: true, discountable: true },
-    { id: 'voice', name: 'Voice Call', minutes: 60, priceIDR: 120000, bookable: true, discountable: true },
-    { id: 'video', name: 'Video Call', minutes: 60, priceIDR: 150000, bookable: true, discountable: true },
-    { id: 'offline', name: 'Offline (Jakarta)', minutes: 60, priceIDR: 180000, bookable: false, discountable: false },
-    { id: 'mhcu', name: 'MHCU + konsul hasil', minutes: 30, priceIDR: 200000, bookable: true, discountable: false },
+    { id: 'voice', name: 'Voice Call', minutes: 60, priceIDR: 150000, bookable: true, discountable: true, minNoticeHours: 12, recommended: true },
+    { id: 'video', name: 'Video Call', minutes: 60, priceIDR: 200000, bookable: true, discountable: true, minNoticeHours: 12 },
+    { id: 'chat', name: 'Chat', minutes: 60, priceIDR: 110000, bookable: true, discountable: true, minNoticeHours: 12 },
+    { id: 'offline', name: 'Offline (Jakarta)', minutes: 60, priceIDR: 250000, bookable: false, discountable: false, minNoticeHours: 12 },
+    { id: 'mhcu', name: 'MHCU + konsul hasil', minutes: 30, priceIDR: 250000, bookable: true, discountable: false, minNoticeHours: 24 },
   ] as SiteService[],
   discounts: [
     { id: 'student', name: 'Pelajar/Mahasiswa', value: 0.1 },
     { id: 'diaspora', name: 'Diaspora', value: 0.1 },
   ] as { id: Exclude<DiscountId, 'none'>; name: string; value: number }[],
-  /** Tanggal berakhir promo (YYYY-MM-DD). null = promo berjalan, tanggal belum ditetapkan. */
-  promoEndsAt: null as string | null,
-  /** Isi lewat file ini, bukan di halaman. Hanya yang consent: true yang tampil. */
+  /** Paket dibeli lewat admin (WhatsApp) dan dicatat manual di Sheet "Paket". */
+  packages: [
+    { id: 'mulai', name: 'Mulai', contents: { voice: 3 }, priceIDR: 400000 },
+    { id: 'seimbang', name: 'Seimbang', contents: { voice: 2, video: 2 }, priceIDR: 600000 },
+    { id: 'tumbuh', name: 'Tumbuh', contents: { voice: 4, video: 1, chat: 1 }, priceIDR: 780000 },
+    { id: 'intensif', name: 'Intensif', contents: { voice: 4, video: 2 }, priceIDR: 850000 },
+  ] as SitePackage[],
+  packageValidityMonths: 3,
+  /** Transfer bank. Rekening hanya tampil di ringkasan pesanan (langkah 3) dan email klien. */
+  payment: {
+    banks: [
+      { bank: 'BCA', account: '7180568179', name: 'Nadiah Cahyani' },
+      { bank: 'Mandiri', account: '1770011516751', name: 'Nadiah Cahyani' },
+    ],
+  },
+  /** Testimoni tambahan yang ditulis langsung di sini (biasanya kosong; isi lewat /testimoni). */
   testimonials: [] as Testimonial[],
   psychologist: {
     id: 'nadiah',
@@ -77,50 +103,25 @@ export const SITE = {
     sipp: '20240070-2024-01-3924',
     verifyUrl: 'https://v.ipkindonesia.or.id',
   },
-  /** Jam layanan online (Asia/Jakarta). */
-  availability: {
-    weekday: { from: '17:00', to: '21:00' },
-    weekend: { from: '09:00', to: '21:00' },
+  /** Aturan waktu (Asia/Jakarta), brief bagian 8. */
+  bookingRules: {
+    serviceHours: { weekday: { from: '17:00', to: '21:00' }, weekend: { from: '09:00', to: '21:00' } },
+    adminHours: { from: '08:00', to: '21:00' },
     /** jeda setelah sesi (menit) */
     bufferMinutes: 15,
-    /** pemesanan minimal sekian jam sebelumnya */
-    minNoticeHours: 12,
     /** jendela pemesanan (hari ke depan) */
-    windowDays: 30,
+    horizonDays: 30,
+    /** batas kirim bukti bayar sejak memesan */
+    payWindowHours: 3,
+    /** ... bila sesi kurang dari 24 jam lagi */
+    payWindowHoursIfUnder24h: 1,
+    verifyWindowWorkingHours: 2,
+    /** sesi sebelum jam ini: bukti bayar paling lambat `morningProofDeadline` hari sebelumnya */
+    morningSessionBefore: '12:00',
+    morningProofDeadline: '20:00',
+    freeRescheduleHours: 24,
+    lateRescheduleFeeIDR: 50000,
   },
-  /** Ganti jadwal gratis jika lebih dari sekian jam sebelum sesi; biaya admin jika kurang. */
-  reschedule: { freeHours: 24, feeIDR: 50000 },
-  /**
-   * Cal.com (brief bagian 8). Isi `username` untuk menyalakan: jadwal di formulir pemesanan
-   * diganti kalender Cal.com. Kosong = situs memakai pemilih jadwal bawaan.
-   * Buat event type di Cal.com dengan slug di bawah (atau ganti slug-nya di sini).
-   */
-  cal: {
-    /** asal embed Cal.com; skrip dimuat dari `${origin}/embed/embed.js` */
-    origin: 'https://app.cal.com',
-    /** contoh: 'renajiwa' untuk cal.com/renajiwa */
-    username: '',
-    /** event untuk klien di Indonesia (bayar QRIS/transfer, admin konfirmasi) */
-    events: {
-      chat: 'chat-60',
-      voice: 'voice-call-60',
-      video: 'video-call-60',
-      mhcu: 'mhcu-hasil-30',
-    } as Partial<Record<ServiceId, string>>,
-    /**
-     * Event untuk klien di luar negeri, dengan pembayaran PayPal yang dihubungkan
-     * pemilik di Cal.com (Settings → Apps → PayPal, lalu aktifkan di event).
-     * Kosongkan bila belum ada; klien luar negeri lalu memakai event biasa.
-     */
-    intlEvents: {
-      chat: 'chat-60-intl',
-      voice: 'voice-call-60-intl',
-      video: 'video-call-60-intl',
-      mhcu: 'mhcu-hasil-30-intl',
-    } as Partial<Record<ServiceId, string>>,
-  },
-  /** Vercel Analytics: tanpa cookie, hanya aktif saat situs berjalan di Vercel (produksi). */
-  analytics: { vercel: true },
   emergency: [
     { country: 'Indonesia', countryEn: 'Indonesia', number: '119' },
     { country: 'Türkiye', countryEn: 'Türkiye', number: '112' },
@@ -136,37 +137,55 @@ export const visibleServices = () =>
   SITE.services.filter((s) => s.id !== 'offline' || SITE.featureFlags.offlineEnabled)
 
 export const serviceById = (id: unknown) => SITE.services.find((s) => s.id === id)
+export const packageById = (id: unknown) => SITE.packages.find((p) => p.id === id)
 
-/** Promo masih berlaku pada tanggal `today` (YYYY-MM-DD)? */
-export function promoActive(today = new Date().toISOString().slice(0, 10)) {
-  return SITE.promoEndsAt === null || today <= SITE.promoEndsAt
-}
+/** Harga normal isi paket (jumlah harga satuan). */
+export const packageNormalPrice = (p: SitePackage) =>
+  Object.entries(p.contents).reduce((sum, [id, n]) => sum + (serviceById(id)?.priceIDR ?? 0) * (n ?? 0), 0)
+
+/** Persen hemat paket, dibulatkan ke bawah (mis. 11). */
+export const packageSavingPct = (p: SitePackage) => Math.floor((1 - p.priceIDR / packageNormalPrice(p)) * 100)
 
 /**
  * Harga akhir sebuah layanan. Diskon hanya untuk layanan yang bisa didiskon,
- * selama promo, satu diskon per sesi. Diskon pelajar tidak berlaku bila
- * klien di bawah 18 tahun (didaftarkan orang tua/wali).
+ * selama promo masih tercantum (`discountsEnabled`), satu diskon per sesi.
+ * Diskon pelajar tidak berlaku bila klien di bawah 18 tahun (didaftarkan orang tua/wali).
  */
 export function priceFor(serviceId: ServiceId, discount: DiscountId = 'none', isMinor = false) {
   const s = serviceById(serviceId)
   if (!s) return { base: 0, total: 0, discountApplied: null as null | DiscountId }
   const d = SITE.discounts.find((x) => x.id === discount)
-  const eligible = !!d && s.discountable && promoActive() && !(discount === 'student' && isMinor)
+  const eligible = !!d && s.discountable && SITE.featureFlags.discountsEnabled && !(discount === 'student' && isMinor)
   const total = eligible ? Math.round(s.priceIDR * (1 - d!.value)) : s.priceIDR
   return { base: s.priceIDR, total, discountApplied: eligible ? discount : null }
 }
 
-/** Cal.com aktif bila username sudah diisi. */
-export const calEnabled = () => SITE.cal.username.trim().length > 0
+const WIB_MS = 7 * 3600_000
 
-/** Klien di luar Indonesia memakai event PayPal (bila disiapkan). */
-export const isAbroad = (country: string) => !/^\s*(indonesia|id|ri)\s*$/i.test(country || 'Indonesia')
+/** Waktu mulai sesi (UTC ms) dari tanggal dan jam WIB. */
+export const wibToMs = (date: string, time: string) => Date.parse(`${date}T${time}:00+07:00`)
 
-/** Tautan Cal.com untuk layanan, mis. "renajiwa/chat-60". null bila tidak tersedia. */
-export function calLinkFor(serviceId: ServiceId, abroad = false) {
-  if (!calEnabled()) return null
-  const slug = (abroad && SITE.cal.intlEvents[serviceId]) || SITE.cal.events[serviceId]
-  return slug ? `${SITE.cal.username.trim()}/${slug}` : null
+/** Tanggal "YYYY-MM-DD" dan jam "HH:MM" WIB dari waktu UTC ms. */
+export function msToWib(ms: number) {
+  const iso = new Date(ms + WIB_MS).toISOString()
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) }
+}
+
+/**
+ * Batas kirim bukti bayar untuk pesanan yang dibuat `nowMs` untuk sesi `startMs`:
+ * 3 jam (1 jam bila sesi kurang dari 24 jam lagi), dan untuk sesi sebelum 12.00 WIB
+ * paling lambat 20.00 WIB hari sebelumnya. Tidak pernah melewati waktu mulai sesi.
+ */
+export function payDeadlineFor(startMs: number, nowMs = Date.now()) {
+  const r = SITE.bookingRules
+  const hours = startMs - nowMs < 24 * 3600_000 ? r.payWindowHoursIfUnder24h : r.payWindowHours
+  let deadline = nowMs + hours * 3600_000
+  const { date, time } = msToWib(startMs)
+  if (time < r.morningSessionBefore) {
+    const prevDay = msToWib(Date.parse(`${date}T00:00:00+07:00`) - 1).date
+    deadline = Math.min(deadline, wibToMs(prevDay, r.morningProofDeadline))
+  }
+  return Math.min(deadline, startMs)
 }
 
 /** Tautan WhatsApp admin dengan pesan terisi. */

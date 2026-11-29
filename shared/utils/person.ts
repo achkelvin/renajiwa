@@ -29,6 +29,9 @@ export interface Person {
   counseledBefore: string
   /** kategori diskon: bukti ditunjukkan ke admin lewat WhatsApp, tidak diunggah */
   discount: (typeof DISCOUNT_OPTIONS)[number]
+  /** urutan kelahiran: anak ke- (angka) dari … bersaudara (angka) */
+  siblingOrder: string
+  siblingTotal: string
   /** wajib bila klien di bawah 18 tahun */
   guardianName: string
   guardianContact: string
@@ -50,6 +53,8 @@ export const emptyPerson = (): Person => ({
   goal: '',
   counseledBefore: '',
   discount: 'none',
+  siblingOrder: '',
+  siblingTotal: '',
   guardianName: '',
   guardianContact: '',
 })
@@ -96,6 +101,9 @@ const ERRORS = {
     goal: `Tujuan konseling minimal ${MIN_GOAL} karakter.`,
     counseledBefore: 'Pilih apakah kamu pernah konseling sebelumnya.',
     discount: 'Kategori diskon tidak valid.',
+    siblings: 'Isi urutan kelahiran: "anak ke-" tidak boleh lebih besar dari jumlah bersaudara.',
+    signature: 'Ketik nama lengkap sebagai tanda persetujuan elektronik.',
+    guardianSignature: 'Orang tua/wali: ketik nama lengkap sebagai tanda persetujuan.',
     guardian: 'Klien di bawah 18 tahun wajib didaftarkan orang tua/wali: isi nama dan kontak orang tua/wali.',
     guardianConsent: 'Centang pernyataan persetujuan orang tua/wali.',
     consent: 'Persetujuan layanan wajib dicentang.',
@@ -120,6 +128,9 @@ const ERRORS = {
     goal: `Counseling goal must be at least ${MIN_GOAL} characters.`,
     counseledBefore: 'Please tell us whether you have had counseling before.',
     discount: 'Invalid discount category.',
+    siblings: 'Fill in your birth order: "child no." cannot be larger than the number of siblings.',
+    signature: 'Type your full name as your electronic consent.',
+    guardianSignature: 'Parent/guardian: type your full name as your consent.',
     guardian: "Clients under 18 must be registered by a parent/guardian: fill in the parent/guardian's name and contact.",
     guardianConsent: 'Please tick the parent/guardian consent statement.',
     consent: 'You must agree to the terms of service.',
@@ -154,6 +165,10 @@ export function personError(p: Partial<Person> | null | undefined, lang: Lang = 
   if (str(p.goal).length < MIN_GOAL) return e('goal')
   if (!COUNSELED_OPTIONS.includes(p.counseledBefore as any)) return e('counseledBefore')
   if (!DISCOUNT_OPTIONS.includes(p.discount as any)) return e('discount')
+  const order = Number(str(p.siblingOrder))
+  const total = Number(str(p.siblingTotal))
+  if (!/^\d{1,2}$/.test(str(p.siblingOrder)) || !/^\d{1,2}$/.test(str(p.siblingTotal)) || order < 1 || total < 1 || order > total)
+    return e('siblings')
   if (isMinor(str(p.birthDate)) && (str(p.guardianName).length < 2 || str(p.guardianContact).length < 5))
     return e('guardian')
   return null
@@ -176,6 +191,7 @@ export function personRows(p: Person): [string, string][] {
     ['Tanggal lahir', p.birthDate],
     ['Usia', `${ageFrom(p.birthDate)} tahun${isMinor(p.birthDate) ? ' (di bawah 18 — didaftarkan orang tua/wali)' : ''}`],
     ['Status pernikahan', p.maritalStatus],
+    ['Urutan kelahiran', `Anak ke-${p.siblingOrder} dari ${p.siblingTotal} bersaudara`],
     ['Pernah konseling', p.counseledBefore],
     ['Kategori diskon', DISCOUNT_LABEL[p.discount] ?? '-'],
     ['Tujuan konseling', p.goal],

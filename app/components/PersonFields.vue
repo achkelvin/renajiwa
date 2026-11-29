@@ -70,6 +70,27 @@
       </select>
     </div>
 
+    <!-- Urutan kelahiran: anak ke- … dari … bersaudara -->
+    <fieldset class="sm:col-span-2">
+      <legend class="label">{{ m.person.siblings }} <Req /></legend>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="flex items-center gap-2 text-sm">
+          {{ m.person.siblingOrder }}
+          <input v-model="person.siblingOrder" class="field !w-20" type="number" inputmode="numeric" min="1" max="20" required :disabled="onlyChild" />
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          {{ m.person.siblingTotal.split('…')[0] }}
+          <input v-model="person.siblingTotal" class="field !w-20" type="number" inputmode="numeric" min="1" max="20" required :disabled="onlyChild" />
+          {{ m.person.siblingTotal.split('…')[1] }}
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input v-model="onlyChild" type="checkbox" class="h-4 w-4 accent-brand-700" />
+          {{ m.person.onlyChild }}
+        </label>
+      </div>
+      <p v-if="siblingsBad" class="mt-1 text-xs text-red-700">{{ errorText('siblings', lang) }}</p>
+    </fieldset>
+
     <!-- Klien di bawah 18 tahun: didaftarkan orang tua/wali -->
     <fieldset v-if="minor" class="grid gap-5 rounded-xl border border-accent-600/30 bg-accent-50 p-4 sm:col-span-2 sm:grid-cols-2">
       <legend class="px-1 text-sm font-semibold text-accent-700">{{ m.person.guardianTitle }}</legend>
@@ -97,7 +118,7 @@
         </label>
       </div>
     </fieldset>
-    <div>
+    <div v-if="SITE.featureFlags.discountsEnabled">
       <label class="label" for="pf-discount">{{ m.person.discount }}</label>
       <select id="pf-discount" v-model="person.discount" class="field">
         <option v-for="d in DISCOUNT_OPTIONS" :key="d" :value="d" :disabled="d === 'student' && minor">
@@ -137,6 +158,24 @@ const ageNote = computed(() => {
   if (age === null) return { text: errorText('birthDate', lang.value), warn: true }
   if (age < ADULT_AGE) return { text: fmt(m.value.person.minorNote, { n: age }), warn: true }
   return { text: fmt(m.value.person.age, { n: age }), warn: false }
+})
+
+// "anak tunggal" mengisi keduanya 1 (brief bagian 8); input angka bisa memberi number
+const onlyChild = ref(person.value.siblingOrder === '1' && person.value.siblingTotal === '1')
+watch(onlyChild, (yes) => {
+  if (yes) person.value.siblingOrder = person.value.siblingTotal = '1'
+})
+watch(
+  () => [person.value.siblingOrder, person.value.siblingTotal],
+  ([a, b]) => {
+    if (typeof a === 'number') person.value.siblingOrder = String(a)
+    if (typeof b === 'number') person.value.siblingTotal = String(b)
+  },
+)
+const siblingsBad = computed(() => {
+  const a = Number(person.value.siblingOrder)
+  const b = Number(person.value.siblingTotal)
+  return !!person.value.siblingOrder && !!person.value.siblingTotal && a > b
 })
 
 watchEffect(() => {

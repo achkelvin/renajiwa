@@ -54,14 +54,13 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-xl font-medium text-brand-700">{{ m.services[s.id].name }}</h3>
+                <span v-if="s.recommended" class="rounded-full bg-accent-600 px-2.5 py-0.5 text-xs font-semibold text-white">{{ m.common.recommended }}</span>
                 <span v-if="!s.bookable" class="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-700">{{ m.home.byRequest }}</span>
-                <span v-if="s.id === 'mhcu'" class="rounded-full bg-accent-50 px-2.5 py-0.5 text-xs font-semibold text-accent-700">{{ m.common.notDiagnosis }}</span>
                 <span v-if="!s.discountable" class="rounded-full border border-brand-700/20 px-2.5 py-0.5 text-xs text-ink/60">{{ m.common.noDiscount }}</span>
               </div>
               <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink/70">{{ m.services[s.id].desc }}</p>
-              <NuxtLink v-if="s.id === 'mhcu'" to="/cek-kesehatan-mental" class="mt-2 inline-block text-sm font-semibold text-accent-600 underline underline-offset-4">
-                {{ m.home.checkCta }}
-              </NuxtLink>
+              <p v-if="s.recommended" class="mt-1 max-w-xl text-sm font-medium text-accent-700">{{ m.home.voicePitch }}</p>
+              <p v-if="s.id === 'offline'" class="mt-1 text-xs text-ink/55">{{ m.home.offlineNote }}</p>
             </div>
             <div class="flex items-center justify-between gap-6 sm:justify-end">
               <p class="text-right">
@@ -82,8 +81,30 @@
           </li>
         </ul>
 
-        <!-- Blok diskon (brief bagian 5) -->
-        <div v-if="promoActive()" class="mt-10 grid gap-8 rounded-2xl bg-brand-700 p-7 text-sand-100 sm:p-10 md:grid-cols-[1fr_auto]">
+        <!-- MHCU: kartu terpisah di bawah layanan -->
+        <article v-if="mhcu" class="mt-8 grid gap-4 rounded-2xl border border-brand-700/15 bg-white p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-10">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xl font-medium text-brand-700">{{ m.services.mhcu.name }}</h3>
+              <span class="rounded-full bg-accent-50 px-2.5 py-0.5 text-xs font-semibold text-accent-700">{{ m.common.notDiagnosis }}</span>
+              <span class="rounded-full border border-brand-700/20 px-2.5 py-0.5 text-xs text-ink/60">{{ m.common.noDiscount }}</span>
+            </div>
+            <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink/70">{{ m.services.mhcu.desc }}</p>
+            <NuxtLink to="/cek-kesehatan-mental" class="mt-2 inline-block text-sm font-semibold text-accent-600 underline underline-offset-4">
+              {{ m.home.checkCta }}
+            </NuxtLink>
+          </div>
+          <div class="flex items-center justify-between gap-6 sm:justify-end">
+            <p class="text-right">
+              <span class="block font-display text-2xl font-medium text-brand-700">{{ rupiah(mhcu.priceIDR) }}</span>
+              <span class="text-xs text-ink/55">{{ fmt(m.home.perSession, { min: mhcu.minutes }) }}</span>
+            </p>
+            <NuxtLink to="/konseling?service=mhcu" class="btn-primary w-40 shrink-0 whitespace-nowrap">{{ m.common.book }}</NuxtLink>
+          </div>
+        </article>
+
+        <!-- Blok diskon (brief bagian 5): tanpa tanggal, dimatikan lewat discountsEnabled -->
+        <div v-if="SITE.featureFlags.discountsEnabled" class="mt-10 grid gap-8 rounded-2xl bg-brand-700 p-7 text-sand-100 sm:p-10 md:grid-cols-[1fr_auto]">
           <div>
             <h3 class="text-2xl font-medium">{{ m.home.discountTitle }}</h3>
             <p class="mt-3 max-w-2xl leading-relaxed text-sand-100/85">{{ m.home.discountText }}</p>
@@ -99,13 +120,44 @@
             <p class="text-xs uppercase tracking-widest text-sand-100/70">{{ m.home.discountPrices }}</p>
             <ul class="mt-3 space-y-2.5">
               <li v-for="s in discountable" :key="s.id" class="flex justify-between gap-6 text-sm">
-                <span>{{ s.name }}</span>
+                <span>{{ m.services[s.id].name }}</span>
                 <span class="text-right">
                   <span class="mr-1.5 text-xs text-sand-100/50 line-through">{{ rupiah(s.priceIDR) }}</span>
                   <span class="font-semibold text-accent-300">{{ rupiah(priceFor(s.id, 'student').total) }}</span>
                 </span>
               </li>
             </ul>
+          </div>
+        </div>
+
+        <!-- Paket (brief bagian 6): dibeli lewat admin -->
+        <div id="paket" class="mt-16">
+          <p class="eyebrow">{{ m.home.packagesEyebrow }}</p>
+          <h3 class="mt-3 max-w-2xl text-2xl font-medium tracking-tight text-brand-700 sm:text-3xl">{{ m.home.packagesTitle }}</h3>
+          <p class="mt-3 max-w-2xl leading-relaxed text-ink/75">{{ m.home.packagesLead }}</p>
+          <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <li v-for="p in SITE.packages" :key="p.id" class="flex flex-col rounded-2xl border border-brand-700/15 bg-white p-6">
+              <p class="font-display text-xl font-medium text-brand-700">{{ fmt(m.home.packageLabel, { name: p.name }) }}</p>
+              <p class="mt-1 text-sm text-ink/60">{{ packageContents(p) }}</p>
+              <p class="mt-3 text-sm leading-relaxed text-ink/75">{{ m.home.packageBlurbs[p.id] }}</p>
+              <p class="mt-5">
+                <span class="block font-display text-2xl font-medium text-brand-700">{{ rupiah(p.priceIDR) }}</span>
+                <span class="text-xs text-ink/55">
+                  <span class="line-through">{{ fmt(m.home.packageNormal, { price: rupiah(packageNormalPrice(p)) }) }}</span>
+                  · <span class="font-semibold text-accent-700">{{ fmt(m.home.packageSave, { pct: packageSavingPct(p) }) }}</span>
+                </span>
+              </p>
+              <a :href="waLink(fmt(m.home.packageWa, { name: p.name }))" target="_blank" rel="noopener" class="btn-ghost mt-5 w-full whitespace-nowrap">
+                {{ m.home.packageCta }}
+              </a>
+              <p class="mt-2 text-center text-xs text-ink/55">{{ m.home.packageValidity }}</p>
+            </li>
+          </ul>
+          <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="max-w-2xl text-xs leading-relaxed text-ink/60">{{ m.home.packageRules }}</p>
+            <a :href="waLink(m.home.packageWaGeneral)" target="_blank" rel="noopener" class="btn-primary shrink-0">
+              <WhatsAppIcon class="h-4 w-4" /> {{ m.home.packageBuy }}
+            </a>
           </div>
         </div>
       </div>
@@ -227,9 +279,15 @@
 const { m, fmt } = useLocale()
 useHead({ title: () => m.value.home.pageTitle })
 
-const services = visibleServices()
+// Voice, Video, Chat, Offline; MHCU tampil sebagai kartu terpisah
+const services = visibleServices().filter((s) => s.id !== 'mhcu')
+const mhcu = serviceById('mhcu')
 const discountable = SITE.services.filter((s) => s.discountable)
-// dari Google Form (lewat /api/testimonials) + SITE.testimonials; kosong bila flag mati
+const packageContents = (p: SitePackage) =>
+  Object.entries(p.contents)
+    .map(([id, n]) => `${n} ${m.value.services[id as ServiceId].name}`)
+    .join(' + ')
+// dari /testimoni yang disetujui admin (lewat /api/testimonials); kosong bila flag mati
 const { data: testiData } = await useFetch('/api/testimonials', { default: () => [] })
 const testimonials = computed(() => testiData.value ?? [])
 // FAQ "Offline?" ikut disembunyikan bila layanan offline dimatikan

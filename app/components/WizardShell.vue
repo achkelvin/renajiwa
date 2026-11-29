@@ -51,7 +51,7 @@
           <NuxtLink v-else to="/" class="btn-ghost md:invisible">{{ m.common.home }}</NuxtLink>
           <p v-if="error" class="flex-1 text-right text-sm text-red-600" role="alert">{{ error }}</p>
           <button v-if="!hideNext" class="btn-primary min-w-32" type="button" :disabled="!canNext || busy" @click="$emit('next')">
-            {{ busy ? m.common.processing : current === steps.length ? submitLabel : m.common.next }}
+            {{ busy ? m.common.processing : nextLabel ?? (current === steps.length ? submitLabel : m.common.next) }}
           </button>
         </div>
       </section>
@@ -69,8 +69,10 @@ defineProps<{
   error?: string
   submitLabel: string
   hideFooter?: boolean
-  /** sembunyikan tombol Lanjut/Kirim (mis. saat Cal.com yang menyelesaikan pemesanan) */
+  /** sembunyikan tombol Lanjut/Kirim */
   hideNext?: boolean
+  /** label tombol utama untuk langkah ini (menimpa "Lanjut"/submitLabel) */
+  nextLabel?: string
 }>()
 defineEmits<{ back: []; next: [] }>()
 const { m } = useLocale()

@@ -74,76 +74,77 @@ function layout(title: string, body: string, lang: Lang = 'id') {
   <p style="font-size:12px;color:#888;margin-top:32px">${MAIL[lang].footer}</p></div>`
 }
 
+/** "Senin, 7 Desember 2026, 20.15 WIB" dari waktu ISO. */
+export function deadlineText(iso: string, lang: Lang = 'id') {
+  const { date, time } = msToWib(Date.parse(iso))
+  return `${tanggal(date, lang)}, ${time} WIB`
+}
+
 /** Teks email ke klien dalam dua bahasa. Email ke admin selalu bahasa Indonesia. */
 const MAIL = {
   id: {
-    footer: 'Rena Jiwa — email ini dikirim otomatis.',
-    hello: (n: string) => `Halo ${n}, pendaftaranmu kami terima`,
-    code: 'Kode pendaftaran',
+    footer: 'Rena Jiwa — email ini dikirim otomatis. Layanan ini bukan layanan gawat darurat.',
+    hello: (n: string) => `Halo ${n}, pesananmu kami terima`,
+    code: 'ID pesanan',
+    service: 'Layanan',
+    schedule: 'Jadwal',
+    price: 'Harga',
     payTitle: 'Pembayaran',
-    paidOnline: 'Pembayaran PayPal diproses di Cal.com. Admin akan mengonfirmasi jadwalmu setelah pembayaran diterima.',
-    adminSends: (a: string, wa: string) =>
-      `Total yang perlu dibayar: <b>${a}</b>. Admin akan mengirim detail pembayaran (QRIS atau transfer bank; PayPal untuk luar negeri) lewat WhatsApp atau email, paling lambat 2 jam di jam kerja. Ada pertanyaan? Hubungi admin di WhatsApp <b>${wa}</b>.`,
-    reschedule: 'Ganti jadwal gratis jika lebih dari 24 jam sebelum sesi. Kurang dari itu: biaya admin Rp50.000 atau sesi hangus. Layanan ini bukan layanan gawat darurat.',
-    payLead: (a: string) => `Silakan transfer <b>${a}</b> ke rekening berikut:`,
-    bank: 'Bank', account: 'No. rekening', holder: 'Atas nama', amount: 'Jumlah', reference: 'Berita transfer',
+    payLead: (a: string) => `Transfer <b>${a}</b> ke salah satu rekening berikut (a.n. Nadiah Cahyani):`,
+    deadline: (d: string) => `<b>Bayar sebelum: ${d}.</b> Setelah batas ini, jadwal dilepas.`,
     after: (wa: string) =>
-      `Setelah transfer, kirim bukti pembayaran beserta kode pendaftaran ke WhatsApp admin <b>${wa}</b>. Jadwal dikonfirmasi setelah pembayaran diverifikasi.`,
+      `Setelah transfer, kirim bukti pembayaran beserta ID pesanan ke WhatsApp admin <b>${wa}</b>. Kami verifikasi paling lama 2 jam kerja (08.00–21.00 WIB). Metode pembayaran lain? Tanyakan ke admin. Biaya transfer ditanggung pengirim.`,
+    reschedule: 'Ganti jadwal gratis jika lebih dari 24 jam sebelum sesi. Kurang dari itu: biaya admin Rp50.000 atau sesi dianggap terpakai.',
   },
   en: {
-    footer: 'Rena Jiwa — this email was sent automatically.',
-    hello: (n: string) => `Hi ${n}, we've received your registration`,
-    code: 'Registration code',
+    footer: 'Rena Jiwa — this email was sent automatically. This is not an emergency service.',
+    hello: (n: string) => `Hi ${n}, we've received your booking`,
+    code: 'Booking ID',
+    service: 'Service',
+    schedule: 'Time',
+    price: 'Price',
     payTitle: 'Payment',
-    paidOnline: 'Your PayPal payment is handled in Cal.com. The admin will confirm your session once the payment is received.',
-    adminSends: (a: string, wa: string) =>
-      `Amount due: <b>${a}</b>. The admin will send the payment details (QRIS or bank transfer; PayPal from abroad) via WhatsApp or email, within 2 hours during working hours. Questions? Contact the admin on WhatsApp <b>${wa}</b>.`,
-    reschedule: 'Rescheduling is free more than 24 hours before the session. Within 24 hours: a Rp50,000 admin fee or the session is forfeited. This is not an emergency service.',
-    payLead: (a: string) => `Please transfer <b>${a}</b> to the following account:`,
-    bank: 'Bank', account: 'Account no.', holder: 'Account name', amount: 'Amount', reference: 'Transfer note',
+    payLead: (a: string) => `Transfer <b>${a}</b> to one of these accounts (account name Nadiah Cahyani):`,
+    deadline: (d: string) => `<b>Pay before: ${d}.</b> After this time, the slot is released.`,
     after: (wa: string) =>
-      `After transferring, send the receipt with your registration code to the admin on WhatsApp <b>${wa}</b>. Your session is confirmed once the payment is verified.`,
+      `After transferring, send the receipt with your booking ID to the admin on WhatsApp <b>${wa}</b>. We verify it within 2 working hours (08:00–21:00 WIB). Another payment method? Ask the admin. Transfer fees are paid by the sender.`,
+    reschedule: 'Rescheduling is free more than 24 hours before the session. Within 24 hours: a Rp50,000 admin fee or the session counts as used.',
   },
 }
 
-/** Email ke admin: seluruh isi formulir. */
-export function adminEmail(title: string, rows: [string, unknown][]) {
-  return layout(title, table(rows))
+/** Email ke admin: seluruh isi formulir, dengan tombol aksi opsional. */
+export function adminEmail(title: string, rows: [string, unknown][], actions: { href: string; label: string; primary?: boolean }[] = []) {
+  const buttons = actions.length
+    ? `<p style="margin:24px 0">${actions
+        .map((a) =>
+          a.primary
+            ? `<a href="${esc(a.href)}" style="background:#384538;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block;margin:0 8px 8px 0">${esc(a.label)}</a>`
+            : `<a href="${esc(a.href)}" style="color:#a9532b;display:inline-block;padding:10px 0">${esc(a.label)}</a>`,
+        )
+        .join('')}</p>`
+    : ''
+  return layout(title, buttons + table(rows))
 }
 
-/** Email ke klien: ringkasan + instruksi transfer. */
-export function clientEmail(opts: {
-  name: string
-  code: string
-  total: number
-  rows: [string, unknown][]
-  bank: { name: string; account: string; holder: string }
-  whatsapp: string
-  lang: Lang
-  paidOnline?: boolean
-}) {
-  const t = MAIL[opts.lang]
-  // Brief: nomor rekening/QRIS/PayPal tidak ditampilkan di website; admin mengirimnya.
-  const payment = opts.paidOnline
-    ? `<p>${t.paidOnline}</p>`
-    : SITE.featureFlags.showPaymentDetails
-    ? `<p>${t.payLead(rupiah(opts.total))}</p>
-    ${table([
-      [t.bank, opts.bank.name],
-      [t.account, opts.bank.account],
-      [t.holder, opts.bank.holder],
-      [t.amount, rupiah(opts.total)],
-      [t.reference, opts.code],
-    ])}
-    <p>${t.after(esc(opts.whatsapp))}</p>`
-    : `<p>${t.adminSends(rupiah(opts.total), esc(opts.whatsapp))}</p>`
+/** Email ke klien: ringkasan pesanan + rekening + batas bayar. */
+export function clientEmail(o: Order) {
+  const t = MAIL[o.lang]
+  const s = serviceById(o.serviceId)!
+  const name = o.person.nickname || o.person.fullName
   return layout(
-    t.hello(opts.name),
-    `<p>${t.code}: <b style="font-size:18px;letter-spacing:2px">${esc(opts.code)}</b></p>
-    ${table(opts.rows)}
+    t.hello(name),
+    `<p>${t.code}: <b style="font-size:18px;letter-spacing:2px">${esc(o.code)}</b></p>
+    ${table([
+      [t.service, `${s.name} · ${s.minutes} ${o.lang === 'en' ? 'min' : 'menit'}`],
+      [t.schedule, `${tanggal(o.date, o.lang)}, ${o.time} WIB`],
+      [t.price, rupiah(o.total) + (o.discount ? ` (${o.lang === 'en' ? 'was' : 'dari'} ${rupiah(o.base)})` : '')],
+    ])}
     <h3 style="margin-top:24px">${t.payTitle}</h3>
-    ${payment}
+    <p>${t.payLead(rupiah(o.total))}</p>
+    ${table(SITE.payment.banks.map((b) => [b.bank, b.account]))}
+    <p>${t.deadline(deadlineText(o.payDeadline, o.lang))}</p>
+    <p>${t.after(esc(SITE.contact.whatsappDisplay))}</p>
     <p style="font-size:13px;color:#666">${t.reschedule}</p>`,
-    opts.lang,
+    o.lang,
   )
 }

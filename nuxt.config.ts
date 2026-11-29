@@ -9,15 +9,13 @@ export default defineNuxtConfig({
     smtp: { host: '', port: '587', user: '', pass: '', from: '' },
     // alamat penerima formulir; bawaan dari brief, bisa ditimpa NUXT_ADMIN_EMAIL
     adminEmail: 'renajiwa@gmail.com',
-    // kunci rahasia untuk tautan Setujui/Tolak testimoni (NUXT_TESTIMONIALS_SECRET, wajib di produksi)
+    // kunci rahasia untuk tautan admin di email (testimoni dan pesanan). NUXT_TESTIMONIALS_SECRET, wajib di produksi
     testimonialsSecret: '',
-    public: {
-      // WhatsApp admin dari brief (bisa ditimpa NUXT_PUBLIC_WHATSAPP_NUMBER)
-      whatsappNumber: '+62 857-9373-1917',
-      qrisPayload: '',
-      // Rekening tujuan pembayaran (bisa ditimpa lewat NUXT_PUBLIC_BANK_*)
-      bank: { name: 'Bank Mandiri', account: '1770011516751', holder: 'Nadiah Cahyani' },
-    },
+    // Google Sheet "Pendaftaran" lewat Apps Script web app (lihat docs/Google_Sheet_Apps_Script.md).
+    // NUXT_SHEET_WEBHOOK_URL dan NUXT_SHEET_WEBHOOK_SECRET. Kosong = hanya email.
+    sheetWebhookUrl: '',
+    sheetWebhookSecret: '',
+    public: {},
   },
   app: {
     head: {
@@ -28,7 +26,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            'Konseling online bersama psikolog dan konselor terlatih. Pilih helper, pilih jadwal, dan mulai sesi dari mana saja.',
+            'Untuk siapa saja yang butuh didengar. Konsultasi dengan psikolog klinis lewat telepon, video, atau chat.',
         },
         { name: 'theme-color', content: '#384538' },
       ],

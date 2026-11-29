@@ -1,9 +1,9 @@
-/** Jadwal psikolog yang masih kosong (waktu WIB). */
-export default defineEventHandler(() => {
-  const schedules = buildSchedule()
+// GET /api/schedule?service=voice — jadwal yang bisa dipesan untuk layanan itu.
+export default defineEventHandler(async (event) => {
+  const service = serviceById(getQuery(event).service) ?? serviceById(SITE.defaultService)!
   return {
-    psychologistId: SITE.psychologist.id,
-    schedules,
-    availableSlotCount: schedules.reduce((n, d) => n + d.slots.filter((s) => s.available).length, 0),
+    psychologist: { id: SITE.psychologist.id, name: SITE.psychologist.name },
+    serviceId: service.id,
+    schedules: await buildSchedule(service.id),
   }
 })
