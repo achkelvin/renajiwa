@@ -36,4 +36,4 @@ Laporan sebelumnya menyebut sebagian ISP pernah memblokir `*.vercel.app`. Rekome
 - Vercel env: `NUXT_TESTIMONIALS_SECRET` (sudah), Upstash Redis (sudah), `NUXT_SHEET_WEBHOOK_URL` dan
   `NUXT_SHEET_WEBHOOK_SECRET` (baru, opsional).
 - Teks hukum v2 sudah dipasang; Nadiah perlu membacanya sekali sebelum dianggap final.
-- Testimoni tetap tersembunyi (`showTestimonials: false`) sampai Nadiah menyetujui.
+- Testimoni tampil (`showTestimonials: true`); Nadiah memoderasi lewat tombol Setujui/Tolak di email.

@@ -59,7 +59,7 @@ export const SITE = {
      * Testimoni di beranda dan tautan ke /testimoni (footer, beranda). Nyalakan setelah Nadiah
      * menyetujui tampilannya. Halaman /testimoni tetap bisa dibuka langsung.
      */
-    showTestimonials: false,
+    showTestimonials: true,
     /** layanan Offline (Jakarta). false = sembunyikan baris, FAQ, dan tombol "Tanya admin" */
     offlineEnabled: true,
     /** blok diskon dan pilihan diskon di formulir. false = promo selesai */
