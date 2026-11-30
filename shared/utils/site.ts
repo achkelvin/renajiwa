@@ -87,6 +87,8 @@ export const SITE = {
     { id: 'intensif', name: 'Intensif', contents: { voice: 4, video: 2 }, priceIDR: 850000 },
   ] as SitePackage[],
   packageValidityMonths: 3,
+  /** Vercel Analytics (dipakai app/plugins/analytics.client.ts). */
+  analytics: { vercel: true },
   /** Transfer bank. Rekening hanya tampil di ringkasan pesanan (langkah 3) dan email klien. */
   payment: {
     banks: [
