@@ -250,6 +250,9 @@ export default {
     cta: 'Pesan MHCU',
   },
   person: {
+    groupContact: 'Kontak',
+    groupAbout: 'Tentang kamu',
+    groupSession: 'Tentang konseling',
     fullName: 'Nama lengkap',
     fullNamePh: 'Sesuai identitas',
     nickname: 'Nama panggilan',

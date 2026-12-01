@@ -3,7 +3,8 @@
   <svg
     v-if="code === 'id'"
     viewBox="0 0 3 2"
-    class="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/10"
+    preserveAspectRatio="xMidYMid slice"
+    class="block h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/10"
     aria-hidden="true"
   >
     <rect width="3" height="1" fill="#E70011" />
@@ -12,7 +13,8 @@
   <svg
     v-else
     viewBox="0 0 60 30"
-    class="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/10"
+    preserveAspectRatio="xMidYMid slice"
+    class="block h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/10"
     aria-hidden="true"
   >
     <clipPath :id="`${uid}-s`"><path d="M0,0 v30 h60 v-30 z" /></clipPath>

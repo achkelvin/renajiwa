@@ -37,7 +37,7 @@
         {{ SITE.psychologist.name }}
       </p>
 
-      <fieldset class="mt-6">
+      <fieldset class="mt-9">
         <legend class="label">{{ m.konseling.serviceType }}</legend>
         <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" :aria-label="m.konseling.serviceType">
           <button
@@ -124,13 +124,13 @@
       <p class="mb-6 mt-3 rounded-lg bg-accent-50 px-4 py-3 text-sm text-accent-700">{{ m.konseling.noDetail }}</p>
       <PersonFields v-model="form.person" v-model:valid="personValid" :service-id="form.serviceId" />
 
-      <fieldset class="mt-6">
+      <fieldset class="mt-9">
         <legend class="label">{{ m.konseling.topicsLegend }}</legend>
         <div class="flex flex-wrap gap-2">
           <label
             v-for="(t, i) in TOPICS"
             :key="t"
-            class="cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-500"
+            class="cursor-pointer rounded-full border px-4 py-2 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent-500"
             :class="form.topics.includes(t) ? 'border-brand-700 bg-brand-700 text-sand-50' : 'border-sand-300 bg-white hover:border-brand-300'"
           >
             <input v-model="form.topics" type="checkbox" :value="t" class="sr-only" />
@@ -178,7 +178,7 @@
         <div v-if="minor" class="mt-4 rounded-xl border border-accent-600/30 bg-accent-50 p-4">
           <p class="text-sm font-semibold text-accent-700">{{ m.konseling.guardianTitle }}</p>
           <label class="mt-2 flex cursor-pointer items-start gap-3 text-sm">
-            <input v-model="form.guardianConsent" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-brand-700" />
+            <input v-model="form.guardianConsent" type="checkbox" class="check" />
             <span>{{ m.konseling.guardianConsent }}</span>
           </label>
           <fieldset class="mt-3 flex flex-wrap items-center gap-3 text-sm">
@@ -196,7 +196,7 @@
         </div>
 
         <label class="mt-4 flex cursor-pointer items-start gap-3 text-sm">
-          <input v-model="form.consent" type="checkbox" class="mt-0.5 h-4 w-4 shrink-0 accent-brand-700" />
+          <input v-model="form.consent" type="checkbox" class="check" />
           <span>
             {{ m.konseling.consentA }}
             <NuxtLink to="/kebijakan-privasi" target="_blank" class="font-semibold text-accent-600 underline">{{ m.konseling.consentPrivacy }}</NuxtLink>,
@@ -286,8 +286,20 @@ function localTime(d: string, t: string) {
 
 const canNext = computed(() => {
   if (step.value === 1) return !!slot.value?.available
-  return personValid.value && form.consent && form.signature.trim().length >= 3 && (!minor.value || form.guardianConsent)
+  // langkah 2: tombol selalu aktif; bila ada yang kurang, next() menyebutkan apa yang perlu diisi
+  return true
 })
+
+/** Hal pertama yang belum lengkap di langkah 2 (null = siap). */
+function missing(): string | null {
+  const l = lang.value
+  const p = personError(form.person, l)
+  if (p) return p
+  if (minor.value && !form.guardianConsent) return errorText('guardianConsent', l)
+  if (!form.consent) return errorText('consent', l)
+  if (form.signature.trim().length < 3) return errorText(minor.value ? 'guardianSignature' : 'signature', l)
+  return null
+}
 
 const summary = computed<[string, string][]>(() => {
   const k = m.value.konseling
@@ -313,6 +325,11 @@ async function next() {
   error.value = ''
   if (step.value === 1) {
     step.value = 2
+    return
+  }
+  const why = missing()
+  if (why) {
+    error.value = why
     return
   }
   await submit()
