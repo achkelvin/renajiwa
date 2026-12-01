@@ -103,7 +103,9 @@ export const SITE = {
     name: 'Nadiah Cahyani, S.Psi., M.Psi., Psikolog',
     strpk: 'XY00001618097195',
     sipp: '20240070-2024-01-3924',
-    verifyUrl: 'https://v.ipkindonesia.or.id',
+    verifyUrl: 'https://v.ipkindonesia.or.id/vkartu/RDQ5MjQ',
+    /** Kode QR kartu anggota (gambar di public/brand). */
+    verifyQr: '/brand/verify-qr.jpg',
   },
   /** Aturan waktu (Asia/Jakarta), brief bagian 8. */
   bookingRules: {
