@@ -286,8 +286,20 @@ function localTime(d: string, t: string) {
 
 const canNext = computed(() => {
   if (step.value === 1) return !!slot.value?.available
-  return personValid.value && form.consent && form.signature.trim().length >= 3 && (!minor.value || form.guardianConsent)
+  // langkah 2: tombol selalu aktif; bila ada yang kurang, next() menyebutkan apa yang perlu diisi
+  return true
 })
+
+/** Hal pertama yang belum lengkap di langkah 2 (null = siap). */
+function missing(): string | null {
+  const l = lang.value
+  const p = personError(form.person, l)
+  if (p) return p
+  if (minor.value && !form.guardianConsent) return errorText('guardianConsent', l)
+  if (!form.consent) return errorText('consent', l)
+  if (form.signature.trim().length < 3) return errorText(minor.value ? 'guardianSignature' : 'signature', l)
+  return null
+}
 
 const summary = computed<[string, string][]>(() => {
   const k = m.value.konseling
@@ -313,6 +325,11 @@ async function next() {
   error.value = ''
   if (step.value === 1) {
     step.value = 2
+    return
+  }
+  const why = missing()
+  if (why) {
+    error.value = why
     return
   }
   await submit()
