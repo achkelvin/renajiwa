@@ -251,6 +251,9 @@ const en: typeof id = {
     cta: 'Book MHCU',
   },
   person: {
+    groupContact: 'Contact',
+    groupAbout: 'About you',
+    groupSession: 'About counseling',
     fullName: 'Full name',
     fullNamePh: 'As on your ID',
     nickname: 'Nickname',

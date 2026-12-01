@@ -52,11 +52,58 @@
   .card {
     @apply rounded-2xl border border-sand-200 bg-sand-50 p-6;
   }
+  /* Input, dropdown, dan textarea: tinggi sama (48px), sudut dan fokus seragam */
   .field {
-    @apply w-full rounded-lg border border-sand-300 bg-white px-4 py-3 text-sm placeholder:text-ink/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100;
+    @apply block w-full min-h-12 rounded-xl border border-sand-300 bg-white px-4 py-3 text-[15px] leading-5 text-ink shadow-[0_1px_0_rgba(0,0,0,0.03)] transition
+      placeholder:text-ink/35 hover:border-brand-300
+      focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-100
+      disabled:cursor-not-allowed disabled:bg-sand-100 disabled:text-ink/45 disabled:hover:border-sand-300;
+  }
+  .field:user-invalid {
+    @apply border-red-400 focus:ring-red-100;
+  }
+  textarea.field {
+    @apply min-h-24 resize-y;
+  }
+  /* dropdown: panah sendiri, tampilan sama di semua browser */
+  select.field {
+    @apply cursor-pointer appearance-none pr-11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23556b55' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1.15rem;
+  }
+  select.field:invalid {
+    @apply text-ink/40;
+  }
+  select.field option {
+    @apply text-ink;
+  }
+  input[type='date'].field::-webkit-calendar-picker-indicator {
+    @apply cursor-pointer opacity-60;
+  }
+  /* angka tanpa tombol naik-turun */
+  input[type='number'].field {
+    -moz-appearance: textfield;
+  }
+  input[type='number'].field::-webkit-inner-spin-button,
+  input[type='number'].field::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium;
+    @apply mb-1.5 block text-sm font-medium text-ink/85;
+  }
+  .hint {
+    @apply mt-1.5 text-xs leading-relaxed text-ink/55;
+  }
+  /* kotak centang */
+  .check {
+    @apply mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-brand-700;
+  }
+  /* judul kelompok di formulir */
+  .form-group-title {
+    @apply mb-4 flex items-center gap-3 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-brand-700/70 after:h-px after:flex-1 after:bg-sand-300;
   }
   .container-page {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
