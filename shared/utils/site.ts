@@ -106,6 +106,8 @@ export const SITE = {
     verifyUrl: 'https://v.ipkindonesia.or.id/vkartu/RDQ5MjQ',
     /** Kode QR kartu anggota (gambar di public/brand). */
     verifyQr: '/brand/verify-qr.jpg',
+    /** Tautan yang tersimpan di kode QR (HIMPSI). */
+    himpsiUrl: 'https://himpsi.or.id/cari-psikolog/hasil?token=rXAW',
   },
   /** Aturan waktu (Asia/Jakarta), brief bagian 8. */
   bookingRules: {

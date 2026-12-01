@@ -229,7 +229,7 @@
           <a :href="SITE.psychologist.verifyUrl" target="_blank" rel="noopener" class="mt-5 inline-flex text-sm font-semibold text-accent-600 underline underline-offset-4">
             {{ m.home.verify }} ↗
           </a>
-          <a :href="SITE.psychologist.verifyUrl" target="_blank" rel="noopener" class="mt-4 flex items-center gap-4">
+          <a :href="SITE.psychologist.himpsiUrl" target="_blank" rel="noopener" class="mt-4 flex items-center gap-4">
             <img :src="SITE.psychologist.verifyQr" :alt="m.home.verifyQr" width="112" height="112" loading="lazy" class="h-28 w-28 shrink-0 rounded-lg bg-white p-1.5" />
             <span class="text-xs leading-relaxed text-ink/65">{{ m.home.verifyQr }}</span>
           </a>
