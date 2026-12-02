@@ -61,3 +61,15 @@ export function cleanPerson(p: any): Person {
   if (!DISCOUNT_OPTIONS.includes(base.discount)) base.discount = 'none'
   return base
 }
+
+/** Kabari klien saat status pesanan berubah. Gagal kirim tidak menggagalkan perubahan status. */
+export async function notifyStatus(o: Order, status: NotifiedStatus, base: string) {
+  try {
+    const { subject, html } = statusEmail(o, status, base)
+    await sendMail({ to: o.person.email, replyTo: SITE.brand.email, subject, html })
+    return true
+  } catch (e) {
+    console.error(`[mail] gagal mengirim email status ${status} untuk ${o.code}:`, e)
+    return false
+  }
+}

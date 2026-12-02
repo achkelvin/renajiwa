@@ -29,6 +29,7 @@ export default {
     recommended: 'Paling direkomendasikan',
   },
   nav: {
+    testimonials: 'Testimoni',
     main: 'Utama',
     menu: 'Menu',
     openMenu: 'Buka menu',

@@ -148,3 +148,67 @@ export function clientEmail(o: Order) {
     o.lang,
   )
 }
+
+/** Teks email perubahan status pesanan ke klien. */
+const STATUS_MAIL = {
+  id: {
+    'menunggu verifikasi': {
+      subject: (c: string) => `Pesanan ${c} — bukti pembayaran sedang dicek`,
+      title: (n: string) => `Terima kasih, ${n}`,
+      body: 'Bukti pembayaranmu sedang kami cek. Kami kabari lagi lewat email setelah pembayaran terverifikasi (paling lama 2 jam kerja, 08.00–21.00 WIB). Jadwalmu tetap kami tahan.',
+    },
+    terkonfirmasi: {
+      subject: (c: string) => `Pesanan ${c} — sesi terkonfirmasi`,
+      title: (n: string) => `${n}, sesimu terkonfirmasi`,
+      body: 'Pembayaran sudah kami terima. Link sesi akan dikirim admin lewat WhatsApp atau email sebelum sesi dimulai. Simpan ID pesanan ini.',
+    },
+    dibatalkan: {
+      subject: (c: string) => `Pesanan ${c} — dibatalkan`,
+      title: (n: string) => `${n}, pesananmu dibatalkan`,
+      body: 'Pesanan ini dibatalkan dan jadwalnya sudah dilepas. Jika kamu sudah transfer atau merasa ini keliru, hubungi admin lewat WhatsApp. Kamu bisa memesan jadwal baru kapan saja:',
+    },
+  },
+  en: {
+    'menunggu verifikasi': {
+      subject: (c: string) => `Booking ${c} — checking your payment`,
+      title: (n: string) => `Thank you, ${n}`,
+      body: "We're checking your payment receipt and will email you once it's verified (within 2 working hours, 08:00–21:00 WIB). Your slot stays reserved.",
+    },
+    terkonfirmasi: {
+      subject: (c: string) => `Booking ${c} — session confirmed`,
+      title: (n: string) => `${n}, your session is confirmed`,
+      body: "We've received your payment. The admin will send the session link by WhatsApp or email before the session starts. Keep this booking ID.",
+    },
+    dibatalkan: {
+      subject: (c: string) => `Booking ${c} — cancelled`,
+      title: (n: string) => `${n}, your booking was cancelled`,
+      body: "This booking was cancelled and its slot released. If you've already paid or think this is a mistake, contact the admin on WhatsApp. You can book a new time anytime:",
+    },
+  },
+} as const
+
+export type NotifiedStatus = keyof (typeof STATUS_MAIL)['id']
+
+/** Email ke klien saat status pesanan berubah. */
+export function statusEmail(o: Order, status: NotifiedStatus, base: string) {
+  const t = MAIL[o.lang]
+  const m = STATUS_MAIL[o.lang][status]
+  const s = serviceById(o.serviceId)!
+  const name = o.person.nickname || o.person.fullName
+  const rebook = status === 'dibatalkan' ? ` <a href="${esc(base)}/konseling" style="color:#a9532b">${esc(base)}/konseling</a>` : ''
+  return {
+    subject: m.subject(o.code),
+    html: layout(
+      m.title(name),
+      `<p>${m.body}${rebook}</p>
+      ${table([
+        [t.code, o.code],
+        [t.service, `${s.name} · ${s.minutes} ${o.lang === 'en' ? 'min' : 'menit'}`],
+        [t.schedule, `${tanggal(o.date, o.lang)}, ${o.time} WIB`],
+      ])}
+      <p>WhatsApp admin: <b>${esc(SITE.contact.whatsappDisplay)}</b></p>
+      ${status === 'terkonfirmasi' ? `<p style="font-size:13px;color:#666">${t.reschedule}</p>` : ''}`,
+      o.lang,
+    ),
+  }
+}

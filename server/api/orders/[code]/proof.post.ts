@@ -9,6 +9,7 @@ export default defineEventHandler(async (event) => {
     order.proofAt = new Date().toISOString()
     await saveOrder(order)
     await syncSheet(order)
+    await notifyStatus(order, 'menunggu verifikasi', process.env.VERCEL ? SITE.brand.siteUrl : getRequestURL(event).origin)
   }
   return { code: order.code, status: order.status }
 })
