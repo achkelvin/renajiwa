@@ -30,6 +30,7 @@ const en: typeof id = {
     recommended: 'Most recommended',
   },
   nav: {
+    testimonials: 'Testimonials',
     main: 'Main',
     menu: 'Menu',
     openMenu: 'Open menu',

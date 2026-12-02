@@ -7,6 +7,8 @@ export default defineEventHandler(async (event) => {
   const order = await getOrder(code)
   if (!order) return adminPage(event, 'Pesanan tidak ditemukan.', 404)
 
+  const base = process.env.VERCEL ? SITE.brand.siteUrl : getRequestURL(event).origin
+  const before = order.status
   if (action === 'confirm') {
     if (order.status === 'dibatalkan')
       return adminPage(event, `${code} sudah dibatalkan dan slotnya dilepas. Buat pesanan baru bila perlu.`, 409)
@@ -20,6 +22,8 @@ export default defineEventHandler(async (event) => {
   }
   await saveOrder(order)
   await syncSheet(order)
+  // kabari klien hanya bila status benar-benar berubah (tautan bisa diklik dua kali)
+  if (order.status !== before) await notifyStatus(order, order.status as NotifiedStatus, base)
   return adminPage(
     event,
     action === 'confirm'

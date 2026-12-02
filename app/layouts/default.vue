@@ -3,7 +3,7 @@
     <header class="sticky top-0 z-40 border-b border-brand-700/10 bg-sand-100/90 backdrop-blur">
       <div class="container-page flex h-[4.5rem] items-center justify-between gap-4">
         <AppLogo />
-        <nav class="hidden items-center gap-6 text-sm font-medium text-brand-700 xl:flex" :aria-label="m.nav.main">
+        <nav class="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-brand-700 xl:flex" :aria-label="m.nav.main">
           <NuxtLink
             v-for="l in links"
             :key="l.to"
@@ -72,8 +72,6 @@
               <li><NuxtLink to="/konseling" class="hover:text-accent-300">{{ m.common.register }}</NuxtLink></li>
               <li><NuxtLink to="/cek-kesehatan-mental" class="hover:text-accent-300">{{ m.nav.checkup }}</NuxtLink></li>
               <li><NuxtLink to="/#faq" class="hover:text-accent-300">{{ m.nav.faq }}</NuxtLink></li>
-              <!-- tautan testimoni disembunyikan sampai showTestimonials menyala (brief bagian 11) -->
-              <li v-if="SITE.featureFlags.showTestimonials"><NuxtLink to="/testimoni" class="hover:text-accent-300">{{ m.testi.nav }}</NuxtLink></li>
             </ul>
           </div>
           <div>
@@ -126,6 +124,7 @@ const links = computed(() => [
   { to: '/#cara-kerja', label: m.value.nav.how },
   { to: '/cek-kesehatan-mental', label: m.value.nav.checkup },
   { to: '/#tentang', label: m.value.nav.about },
+  ...(SITE.featureFlags.showTestimonials ? [{ to: '/testimoni', label: m.value.nav.testimonials }] : []),
   { to: '/#faq', label: m.value.nav.faq },
   { to: '#kontak', label: m.value.nav.contact },
   // menu jadwal per psikolog disembunyikan sampai ada psikolog mitra
