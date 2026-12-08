@@ -26,3 +26,15 @@ logs
 
 .claude
 contents
+
+# Keys, certificates and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+*credentials*.json
+creds.json
+service-account*.json
+.vercel
